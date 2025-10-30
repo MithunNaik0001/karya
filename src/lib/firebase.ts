@@ -1,6 +1,7 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 // Your web app's Firebase configuration is automatically populated
 // by the hosting environment.
@@ -15,6 +16,8 @@ const firebaseConfig = {
 
 // Initialize Firebase
 // We check if the app is already initialized to avoid errors during hot-reloads.
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-
+//const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+export const db = getFirestore(app);
 export const auth = getAuth(app);
+export default app;

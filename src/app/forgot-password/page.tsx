@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { getAuth, sendPasswordResetEmail } from "firebase/auth";
+import { app } from "@/lib/firebase";
 
 import { Button } from '@/components/ui/button';
 import {
@@ -40,17 +42,35 @@ export default function ForgotPasswordPage() {
     },
   });
 
+  //const onSubmit = async (data: ForgotPasswordFormValues) => {
+  // This is a mock action.
+  // In a real app, you'd send a password reset email here.
+  // console.log('Password reset requested for:', data.email);
+  //toast({
+  //title: 'Password Reset',
+  // description: 'If an account exists with that email, a reset link has been sent.',
+  //  });
+  // form.reset();
+  // };
   const onSubmit = async (data: ForgotPasswordFormValues) => {
-    // This is a mock action.
-    // In a real app, you'd send a password reset email here.
-    console.log('Password reset requested for:', data.email);
-    toast({
-      title: 'Password Reset',
-      description: 'If an account exists with that email, a reset link has been sent.',
-    });
-    form.reset();
-  };
+    const auth = getAuth(app);
 
+    try {
+      await sendPasswordResetEmail(auth, data.email);
+      toast({
+        title: 'Password Reset Email Sent',
+        description: 'Check your inbox for the reset link.',
+      });
+      form.reset();
+    } catch (error: any) {
+      console.error(error);
+      toast({
+        title: 'Error',
+        description: error.message || 'Something went wrong.',
+        variant: 'destructive',
+      });
+    }
+  };
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Card className="mx-auto max-w-sm">
